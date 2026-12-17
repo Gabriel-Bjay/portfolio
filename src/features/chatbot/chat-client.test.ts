@@ -43,8 +43,8 @@ describe("parseMode / modeAndSources", () => {
 
   it("reads both from response headers", () => {
     const headers = new Headers({
-      "X-Jibu-Mode": "fallback",
-      "X-Jibu-Sources": encodeURIComponent(JSON.stringify([{ id: "S1", title: "Hours" }])),
+      "X-Chat-Mode": "fallback",
+      "X-Chat-Sources": encodeURIComponent(JSON.stringify([{ id: "S1", title: "Hours" }])),
     });
     expect(modeAndSources(headers)).toEqual({ mode: "fallback", sources: [{ id: "S1", title: "Hours" }] });
   });

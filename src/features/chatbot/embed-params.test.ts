@@ -31,8 +31,8 @@ describe("cleanLabel", () => {
   });
 
   it("falls back when empty", () => {
-    expect(cleanLabel("   ", "Jibu")).toBe("Jibu");
-    expect(cleanLabel(null, "Jibu")).toBe("Jibu");
+    expect(cleanLabel("   ", "Help")).toBe("Help");
+    expect(cleanLabel(null, "Help")).toBe("Help");
   });
 
   it("leaves markup as text for React to escape", () => {

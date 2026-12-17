@@ -1,6 +1,6 @@
-# Mauzo Insights: sales spreadsheet → dashboard
+# Sales Dashboard: sales spreadsheet → dashboard
 
-*Mauzo* is Swahili for "sales". A small-business owner drops in a CSV or Excel export
+(First built under the working name Mauzo Insights.) A small-business owner drops in a CSV or Excel export
 (from a POS, M-Pesa statement, Shopify, or a hand-kept sheet) and gets an interactive
 dashboard, a forecast and plain-English insights in seconds. **All processing happens in
 the browser; the file never leaves the device.** That is a headline selling point.

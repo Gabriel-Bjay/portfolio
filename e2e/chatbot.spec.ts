@@ -52,8 +52,8 @@ const textReply = (body: string, mode: "ai" | "fallback" = "ai") => ({
   status: 200,
   headers: {
     "content-type": "text/plain; charset=utf-8",
-    "x-jibu-mode": mode,
-    "x-jibu-sources": encodeURIComponent(JSON.stringify(SOURCES)),
+    "x-chat-mode": mode,
+    "x-chat-sources": encodeURIComponent(JSON.stringify(SOURCES)),
   },
   body,
 });
@@ -341,9 +341,9 @@ test.describe("embeddable widget", () => {
       document.body.appendChild(again);
     });
     await expect(page.locator("script[src='/chat-widget.js']")).toHaveCount(2);
-    await expect(page.locator("[data-jibu-widget]")).toHaveCount(1);
+    await expect(page.locator("[data-chat-widget]")).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Chat with Second" })).toHaveCount(0);
-    const leaked = await page.evaluate(() => Object.keys(window).filter((k) => /jibu|widget/i.test(k)));
+    const leaked = await page.evaluate(() => Object.keys(window).filter((k) => /widget/i.test(k)));
     expect(leaked).toEqual([]);
   });
 
@@ -440,8 +440,8 @@ test.describe("POST /api/chat", () => {
       data: { messages: [{ role: "user", content: "What time do you open on Sunday?" }] },
     });
     expect(res.status()).toBe(200);
-    expect(res.headers()["x-jibu-mode"]).toBe("fallback");
-    expect(JSON.parse(decodeURIComponent(res.headers()["x-jibu-sources"]))).toEqual([
+    expect(res.headers()["x-chat-mode"]).toBe("fallback");
+    expect(JSON.parse(decodeURIComponent(res.headers()["x-chat-sources"]))).toEqual([
       { id: "S1", title: "Opening hours and public holidays" },
     ]);
     expect(await res.text()).toContain("Sunday: opens at 8:00, closes at 20:00");

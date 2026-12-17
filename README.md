@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bjay Makara: live demos for small businesses
 
-## Getting Started
+Working demos of the tools I build for clients: an AI support assistant, a document data
+extractor and a sales dashboard. Each one runs in the browser and works without sign-up.
 
-First, run the development server:
+All demo businesses and their data are fictional.
+
+## The demos
+
+| Demo | What it does | Route |
+| --- | --- | --- |
+| AI Support Assistant | Answers customer questions from a business's own FAQs and policies, and shows the section each answer came from. Adds to any website with one script tag. | `/chatbot` |
+| Document Data Extractor | Reads an invoice or receipt image, pulls out supplier, dates, totals and line items, and checks the maths so anything wrong is flagged for a person to fix. | `/extractor` |
+| Sales Dashboard | Turns a sales spreadsheet (CSV or Excel) into charts, a forecast and plain-English insights. Everything is calculated in the browser. | `/dashboard` |
+
+Each demo has an international example and an African one (Nairobi, prices in KES), to show it
+works in any market.
+
+## Run it locally
+
+Needs Node.js 22 or newer.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+No API keys are needed. Without them the support assistant answers by showing the
+best-matching FAQ section, and the extractor shows saved results for its sample documents.
+To turn on the AI features, copy `.env.example` to `.env.local` and add your keys.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checks
 
-## Learn More
+```bash
+npm run typecheck
+npm run lint
+npm test                 # unit tests (Vitest)
+npm run build
+npx playwright test      # browser and accessibility tests, desktop and phone
+```
 
-To learn more about Next.js, take a look at the following resources:
+The same checks run on every pull request through GitHub Actions.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Built with
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod, Recharts, Google Gemini
+and Groq, Vitest, Playwright with axe accessibility checks.
 
-## Deploy on Vercel
+## Project layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/app/          routes and API endpoints
+src/features/     one folder per demo: components, logic and unit tests side by side
+src/components/   shared header, footer, buttons and icons
+e2e/              browser tests, one file per demo
+docs/features/    design notes for each demo
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Contact
+
+Hire me on [Fiverr](https://www.fiverr.com/bjay_makara) or see my [CV](https://gabriel-bjay.github.io/Resume-Portfolio/).

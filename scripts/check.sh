@@ -51,7 +51,9 @@ typecheck() {
 }
 
 if [[ -n "$SCOPE" ]]; then
-  mapfile -t FILES < <(git ls-files -co --exclude-standard | grep -F "$SCOPE" | grep -E '\.(ts|tsx|js|mjs)$')
+  # A read loop rather than mapfile, which macOS's bash 3.2 does not have.
+  FILES=()
+  while IFS= read -r file; do FILES+=("$file"); done < <(git ls-files -co --exclude-standard | grep -F "$SCOPE" | grep -E '\.(ts|tsx|js|mjs)$')
   step typecheck typecheck
   if [[ ${#FILES[@]} -gt 0 ]]; then
     step lint npx eslint --max-warnings=0 "${FILES[@]}"

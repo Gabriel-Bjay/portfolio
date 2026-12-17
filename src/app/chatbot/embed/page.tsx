@@ -48,7 +48,7 @@ async function EmbeddedChat({ searchParams }: { searchParams: PageProps<"/chatbo
 
 export default function EmbedPage({ searchParams }: PageProps<"/chatbot/embed">) {
   return (
-    <main id="main" data-jibu-embed className="flex-1">
+    <main id="main" data-chat-embed className="flex-1">
       <Suspense
         fallback={
           <p role="status" className="p-4 text-sm text-muted">
