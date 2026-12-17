@@ -67,8 +67,8 @@ function HeroPreviews() {
         <AppFrame badge={<Pill>Sales</Pill>}>
           <div className="space-y-2 p-3">
             <div className="flex items-baseline justify-between text-xs">
-              <span className="text-muted">Revenue, 90 days</span>
-              <span className="font-semibold text-success">+12%</span>
+              <span className="text-muted">Revenue by week</span>
+              <span className="font-semibold text-accent">$1.0M</span>
             </div>
             <div className="flex h-16 items-end gap-1.5">
               {[45, 60, 52, 75, 90].map((h, i) => (
@@ -79,7 +79,7 @@ function HeroPreviews() {
                 />
               ))}
             </div>
-            <p className="text-xs text-muted">Fridays bring 23% of weekly sales.</p>
+            <p className="text-xs text-muted">Fridays are your strongest day.</p>
           </div>
         </AppFrame>
       </div>
