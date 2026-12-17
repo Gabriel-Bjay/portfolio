@@ -344,7 +344,7 @@ test.describe("responsive and themes", () => {
       .getByTestId("revenue-chart")
       .locator("path")
       .evaluateAll((paths) => paths.map((p) => getComputedStyle(p).stroke).find((s) => s.startsWith("rgb")));
-    // Dark-mode --chart-1 is #2dd4bf; the light-mode teal would be rgb(15, 118, 110).
-    expect(stroke).toBe("rgb(45, 212, 191)");
+    // Dark-mode --chart-1 is #818cf8; the light-mode indigo would be rgb(79, 70, 229).
+    expect(stroke).toBe("rgb(129, 140, 248)");
   });
 });

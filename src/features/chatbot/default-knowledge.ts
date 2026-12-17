@@ -2,12 +2,17 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { API_DEFAULT_BUSINESS, type BusinessId } from "./businesses";
 
-// Server-side only (node:fs). Literal paths under process.cwd() let the bundler's file tracing
-// include the markdown in serverless builds.
-const KNOWLEDGE_FILES: Record<BusinessId, string> = {
-  "maple-lane": path.join(process.cwd(), "src/features/chatbot/knowledge/maple-lane.md"),
-  "twiga-brew": path.join(process.cwd(), "src/features/chatbot/knowledge/twiga-brew.md"),
-};
+// Server-side only (node:fs). Each path is a literal under process.cwd() so the bundler's file
+// tracing includes just these two markdown files. A lookup table of paths would make it trace
+// the whole project.
+function readKnowledgeFile(id: BusinessId): string {
+  switch (id) {
+    case "maple-lane":
+      return readFileSync(path.join(process.cwd(), "src/features/chatbot/knowledge/maple-lane.md"), "utf8");
+    case "twiga-brew":
+      return readFileSync(path.join(process.cwd(), "src/features/chatbot/knowledge/twiga-brew.md"), "utf8");
+  }
+}
 
 const cache = new Map<BusinessId, string>();
 
@@ -15,7 +20,7 @@ const cache = new Map<BusinessId, string>();
 export function getKnowledge(id: BusinessId): string {
   let text = cache.get(id);
   if (text === undefined) {
-    text = readFileSync(KNOWLEDGE_FILES[id], "utf8");
+    text = readKnowledgeFile(id);
     cache.set(id, text);
   }
   return text;
