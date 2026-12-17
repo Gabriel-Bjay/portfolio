@@ -1,41 +1,69 @@
 import Link from "next/link";
-import { projects, site } from "@/lib/site";
+import { MenuIcon } from "@/components/icons";
+import { buttonPrimaryClass } from "@/components/buttons";
+import { navLinks, site } from "@/lib/site";
 
 export function SiteHeader() {
   return (
-    <header className="no-print border-b border-line bg-surface/80 backdrop-blur">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-surface">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-40 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg"
       >
         Skip to content
       </a>
-      <nav
-        aria-label="Main"
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3"
-      >
-        <Link href="/" className="font-semibold tracking-tight">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+        <Link href="/" className="text-lg font-semibold tracking-tight">
           {site.name}
-          <span className="text-muted font-normal"> · {site.role}</span>
         </Link>
-        <ul className="flex items-center gap-4 text-sm">
-          {projects.map((p) => (
-            <li key={p.href}>
-              <Link href={p.href} className="text-muted hover:text-fg">
-                {p.name}
-              </Link>
-            </li>
-          ))}
-          <li>
-            <a
-              href={site.fiverrUrl}
-              className="rounded-full bg-accent px-3 py-1.5 font-medium text-accent-fg hover:bg-accent-hover"
-            >
-              Hire me
+
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex items-center gap-8 text-sm">
+            {navLinks.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="text-muted transition-colors hover:text-fg">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {/* Wrapped so "hidden" does not fight the button's own display class. */}
+          <span className="hidden sm:block">
+            <a href={site.fiverrUrl} className={buttonPrimaryClass}>
+              Hire me on Fiverr
             </a>
-          </li>
-        </ul>
-      </nav>
+          </span>
+          {/* A native disclosure keeps the phone menu working without any client JavaScript. */}
+          <details className="group relative md:hidden">
+            <summary className="flex size-11 cursor-pointer list-none items-center justify-center rounded-lg border border-line text-fg hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
+              <MenuIcon />
+              <span className="sr-only">Menu</span>
+            </summary>
+            <nav
+              aria-label="Mobile"
+              className="absolute right-0 top-13 w-56 rounded-xl border border-line bg-surface p-2 shadow-frame"
+            >
+              <ul>
+                {navLinks.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="block rounded-lg px-3 py-2.5 text-sm hover:bg-surface-2">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+                <li className="sm:hidden">
+                  <a href={site.fiverrUrl} className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-accent">
+                    Hire me on Fiverr
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </details>
+        </div>
+      </div>
     </header>
   );
 }

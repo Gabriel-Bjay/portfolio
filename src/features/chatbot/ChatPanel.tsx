@@ -5,6 +5,7 @@ import { citedSources } from "./citations";
 import { LIMITS } from "./config";
 import { FormattedText } from "./FormattedText";
 import { ModeBadge } from "./ModeBadge";
+import type { BusinessId } from "./businesses";
 import type { Suggestion } from "./suggestions";
 import type { Source } from "./types";
 import { useChat, type UiMessage } from "./useChat";
@@ -13,6 +14,8 @@ type Props = {
   /** "page" is a card on the demo page; "embed" fills an iframe. */
   variant: "page" | "embed";
   /** Business name shown in the header. */
+  /** Demo business to answer for when there is no custom knowledge. */
+  business?: BusinessId;
   title: string;
   /** Short line under the title, e.g. the fictional-demo label. */
   subtitle: string;
@@ -30,7 +33,7 @@ const REPLY_TOP_MARGIN_PX = 12;
 function TypingIndicator() {
   return (
     <div className="flex items-center gap-1 px-1 py-1.5" role="status">
-      <span className="sr-only">Jibu is typing</span>
+      <span className="sr-only">Assistant is typing</span>
       {[0, 150, 300].map((delay) => (
         <span
           key={delay}
@@ -56,7 +59,7 @@ function Message({ message, isLast, onRetry }: { message: UiMessage; isLast: boo
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div className="min-w-0 max-w-[88%]" data-reply={isUser ? undefined : message.id}>
-        <p className="sr-only">{isUser ? "You said:" : "Jibu said:"}</p>
+        <p className="sr-only">{isUser ? "You said:" : "Assistant said:"}</p>
         <div
           className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
             isUser ? "rounded-br-md bg-accent text-accent-fg" : "rounded-bl-md bg-surface-2 text-fg"
@@ -105,8 +108,17 @@ function Message({ message, isLast, onRetry }: { message: UiMessage; isLast: boo
   );
 }
 
-export function ChatPanel({ variant, title, subtitle, knowledge, suggestions, emptyText, className = "" }: Props) {
-  const { messages, mode, busy, send, stop, retry, reset } = useChat({ knowledge });
+export function ChatPanel({
+  variant,
+  title,
+  subtitle,
+  knowledge,
+  business,
+  suggestions,
+  emptyText,
+  className = "",
+}: Props) {
+  const { messages, mode, busy, send, stop, retry, reset } = useChat({ knowledge, business });
   const [input, setInput] = useState("");
   const [atBottom, setAtBottom] = useState(true);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -204,7 +216,7 @@ export function ChatPanel({ variant, title, subtitle, knowledge, suggestions, em
     <section
       aria-labelledby={headingId}
       className={`flex min-h-0 flex-col overflow-hidden bg-surface ${
-        embed ? "h-dvh" : "rounded-2xl border border-line shadow-sm"
+        embed ? "h-dvh" : "rounded-xl border border-line shadow-frame"
       } ${className}`}
     >
       <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
@@ -215,8 +227,8 @@ export function ChatPanel({ variant, title, subtitle, knowledge, suggestions, em
             </h1>
           ) : (
             <h2 id={headingId} className="font-semibold">
-              Chat with Jibu
-              <span className="font-normal text-muted"> · {title}</span>
+              <span className="sr-only">Chat with </span>
+              {title}
             </h2>
           )}
           <p className="text-xs text-muted">{subtitle}</p>

@@ -1,4 +1,4 @@
-// Shared types for the Mauzo Insights feature. Pure data shapes only.
+// Shared types for the Sales Dashboard feature. Pure data shapes only.
 
 /** What a spreadsheet column means to the dashboard. `date` and `amount` are required. */
 export const ROLES = [

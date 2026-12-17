@@ -1,5 +1,6 @@
 "use client";
 
+import type { BusinessId } from "./businesses";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   describeHttpError,
@@ -34,7 +35,7 @@ export function isBusy(messages: UiMessage[]): boolean {
  * Conversation state and the streaming request. `knowledge` is the visitor's own FAQ (or null
  * for the default café); a parent changes the component `key` to start over when it changes.
  */
-export function useChat({ knowledge }: { knowledge: string | null }) {
+export function useChat({ knowledge, business }: { knowledge: string | null; business?: BusinessId }) {
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [mode, setMode] = useState<ModeState>("checking");
   // The ref is the source of truth inside async code; state mirrors it for rendering.
@@ -86,7 +87,7 @@ export function useChat({ knowledge }: { knowledge: string | null }) {
         .map(({ role, content }) => ({ role, content }));
       const body = {
         messages: toRequestMessages([...history, { role: "user", content: text }]),
-        ...(knowledge ? { knowledge } : {}),
+        ...(knowledge ? { knowledge } : business ? { business } : {}),
       };
 
       commit([
@@ -129,7 +130,7 @@ export function useChat({ knowledge }: { knowledge: string | null }) {
         if (abortRef.current === controller) abortRef.current = null;
       }
     },
-    [commit, knowledge, patch],
+    [business, commit, knowledge, patch],
   );
 
   const stop = useCallback(() => abortRef.current?.abort(), []);

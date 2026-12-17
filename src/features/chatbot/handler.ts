@@ -1,3 +1,4 @@
+import type { BusinessId } from "./businesses";
 import { buildFallback } from "./fallback";
 import { chunkKnowledge } from "./chunk";
 import { HEADERS, LIMITS, MODEL } from "./config";
@@ -12,8 +13,10 @@ export type ChatDeps = {
   limiter: RateLimiter;
   /** null when no API key is configured: every answer is then the offline fallback. */
   streamer: ModelStreamer | null;
-  /** Markdown knowledge base used when the request does not bring its own. */
+  /** Markdown knowledge base used when the request brings neither its own nor a business. */
   defaultKnowledge: string;
+  /** Knowledge for a named demo business. Without it, every business gets defaultKnowledge. */
+  knowledgeFor?: (business: BusinessId) => string;
   /** Called with the error class and HTTP status only, never with message content. */
   onUpstreamError?: (info: { name: string; status?: number }) => void;
 };
@@ -154,9 +157,10 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
   const parsed = parseChatRequest(body.value);
   if (!parsed.ok) return errorResponse(400, "Invalid request.", {}, parsed.issues);
 
-  const { messages, knowledge } = parsed.data;
+  const { messages, knowledge, business } = parsed.data;
   const custom = knowledge !== undefined && knowledge.trim().length > 0;
-  const sections = chunkKnowledge(custom ? knowledge : deps.defaultKnowledge);
+  const demoKnowledge = business && deps.knowledgeFor ? deps.knowledgeFor(business) : deps.defaultKnowledge;
+  const sections = chunkKnowledge(custom ? knowledge : demoKnowledge);
 
   const offline = () => {
     const { text, sources } = buildFallback(sections, messages);
@@ -167,7 +171,7 @@ export async function handleChat(request: Request, deps: ChatDeps): Promise<Resp
   const selected = selectSections(sections, messages);
   const open = await openModelStream(
     deps.streamer,
-    { system: buildSystemInstruction({ custom }), contents: buildContents(messages, selected) },
+    { system: buildSystemInstruction({ custom, business }), contents: buildContents(messages, selected) },
     request.signal,
     deps.onUpstreamError,
   );

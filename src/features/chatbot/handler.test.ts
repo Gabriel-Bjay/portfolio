@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HEADERS, LIMITS, MODEL, RATE_LIMIT } from "./config";
-import { getDefaultKnowledge } from "./default-knowledge";
+import { getDefaultKnowledge, getKnowledge } from "./default-knowledge";
 import { FALLBACK_PREFIX } from "./fallback";
 import type { ModelStreamer, StreamInput } from "./gemini";
 import { currentMode, handleChat, type ChatDeps } from "./handler";
@@ -168,6 +168,25 @@ describe("AI mode", () => {
     const res = await handleChat(post(ask("do you ship abroad", { knowledge: faq })), makeDeps());
     expect(await res.text()).toContain("We ship worldwide.");
     expect(sourcesOf(res)).toEqual([{ id: "S1", title: "Shipping" }]);
+  });
+
+  it("answers for the named demo business", async () => {
+    const res = await handleChat(
+      post(ask("Can I have a dog?", { business: "maple-lane" })),
+      makeDeps({ knowledgeFor: getKnowledge }),
+    );
+    const text = await res.text();
+    expect(text).toContain("refundable pet deposit of $300");
+    expect(sourcesOf(res)[0]?.title).toBe("Pets: rules and deposit");
+  });
+
+  it("prefers custom knowledge over a named business", async () => {
+    const faq = "## Shipping\nWe ship worldwide.";
+    const res = await handleChat(
+      post(ask("do you ship abroad", { knowledge: faq, business: "maple-lane" })),
+      makeDeps({ knowledgeFor: getKnowledge }),
+    );
+    expect(await res.text()).toContain("We ship worldwide.");
   });
 });
 

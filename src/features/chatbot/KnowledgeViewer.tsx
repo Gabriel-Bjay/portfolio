@@ -3,7 +3,7 @@ import type { Section } from "./types";
 
 type Props = {
   sections: Section[];
-  /** Whose knowledge this is, e.g. "Twiga Brew Café (fictional demo business)". */
+  /** Whose knowledge this is, e.g. "Maple Lane Property Management (fictional demo business)". */
   owner: string;
 };
 
@@ -16,7 +16,7 @@ export function KnowledgeViewer({ sections, owner }: Props) {
           Knowledge base
         </h2>
         <p className="text-sm text-muted">
-          {owner} · {sections.length} {sections.length === 1 ? "section" : "sections"}. Jibu answers only from this text.
+          {owner} · {sections.length} {sections.length === 1 ? "section" : "sections"}. The assistant answers only from this text.
         </p>
       </div>
       <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">

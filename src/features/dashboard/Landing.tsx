@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type DragEvent } from "react";
-import { SAMPLE_FILE_NAME } from "./sample";
+import { SAMPLE_IDS, SAMPLES, type SampleId } from "./samples";
 import { AlertIcon, buttonPrimary, LockIcon, UploadIcon } from "./ui";
 
 const ACCEPT = ".csv,.tsv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -21,15 +21,51 @@ const FEATURES = [
   },
 ];
 
+/** Picks which fictional store the sample data comes from. */
+function SampleSwitch({ value, onChange }: { value: SampleId; onChange: (id: SampleId) => void }) {
+  const name = useId();
+  return (
+    <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+      <legend className="sr-only">Sample business</legend>
+      <span aria-hidden="true" className="text-sm font-medium text-muted">
+        Fictional demo business:
+      </span>
+      <div className="flex flex-wrap gap-2">
+        {SAMPLE_IDS.map((id) => (
+          <label
+            key={id}
+            className="cursor-pointer rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm transition-colors hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:checked]:font-medium has-[:checked]:text-accent-soft-fg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={id}
+              checked={value === id}
+              onChange={() => onChange(id)}
+              className="sr-only"
+            />
+            {SAMPLES[id].choice}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function Landing({
   error,
+  sample,
+  onSampleChange,
   onFile,
   onSample,
 }: {
   error?: string;
+  sample: SampleId;
+  onSampleChange: (id: SampleId) => void;
   onFile: (file: File) => void;
   onSample: () => void;
 }) {
+  const info = SAMPLES[sample];
   const inputId = useId();
   const errorId = useId();
   const [dragging, setDragging] = useState(false);
@@ -44,14 +80,17 @@ export function Landing({
   return (
     <div>
       <div className="max-w-3xl">
-        <p className="text-sm font-medium text-accent">Demo · works on your own data</p>
-        <h1 tabIndex={-1} className="mt-2 text-4xl font-semibold tracking-tight outline-none sm:text-5xl">
-          Mauzo Insights
+        <p className="text-sm font-semibold text-accent">Live demo · works on your own data</p>
+        <h1 tabIndex={-1} className="mt-2 text-4xl font-bold tracking-tight outline-none">
+          Sales Dashboard
         </h1>
-        <p className="mt-4 text-lg text-muted">
-          Drop in a sales spreadsheet from your POS, M-Pesa statement, Shopify or a sheet you keep by hand. In seconds
-          you get an interactive dashboard, a forecast and plain-English insights.
+        <p className="mt-3 text-lg text-muted">
+          Upload a sales spreadsheet from your till, Shopify, M-Pesa or a sheet you keep by hand. In seconds you get
+          charts, a forecast and plain-English insights.
         </p>
+        <div className="mt-6">
+          <SampleSwitch value={sample} onChange={onSampleChange} />
+        </div>
 
         <div
           onDragOver={(event) => {
@@ -105,8 +144,8 @@ export function Landing({
             Try with sample data
           </button>
           <a
-            href="/dashboard/sample.csv"
-            download={SAMPLE_FILE_NAME}
+            href={info.csvPath}
+            download={info.fileName}
             className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline"
           >
             Download sample CSV
@@ -121,7 +160,7 @@ export function Landing({
           </span>
         </p>
         <p className="mt-2 text-sm text-muted">
-          The sample is <strong className="font-medium text-fg">Duka Digital, a fictional store</strong>: generated
+          The sample is <strong className="font-medium text-fg">{info.label}</strong>: generated
           numbers, not a real business. Open the sample CSV to see the layout we expect: one row per sale with at least
           a date and an amount.
         </p>

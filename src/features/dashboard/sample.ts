@@ -26,9 +26,9 @@ export const SAMPLE_FIRST_DAY = dayFromYmd(2025, 4, 1) as number;
 export const SAMPLE_LAST_DAY = dayFromYmd(2026, 9, 20) as number;
 export const BLACK_FRIDAY_DAY = dayFromYmd(2025, 11, 28) as number;
 
-type Rng = () => number;
+export type Rng = () => number;
 
-function mulberry32(seed: number): Rng {
+export function mulberry32(seed: number): Rng {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -40,11 +40,11 @@ function mulberry32(seed: number): Rng {
 }
 
 /** Approximately standard normal (Irwin–Hall with four uniforms), arithmetic only. */
-function gaussian(rng: Rng): number {
+export function gaussian(rng: Rng): number {
   return (rng() + rng() + rng() + rng() - 2) * Math.sqrt(3);
 }
 
-function pickWeighted<T>(rng: Rng, items: readonly T[], weights: readonly number[]): T {
+export function pickWeighted<T>(rng: Rng, items: readonly T[], weights: readonly number[]): T {
   let total = 0;
   for (const w of weights) total += w;
   let r = rng() * total;
@@ -108,11 +108,11 @@ function dayMultiplier(day: number): number {
   return m;
 }
 
-function pad(n: number, width: number): string {
+export function pad(n: number, width: number): string {
   return String(n).padStart(width, "0");
 }
 
-function isoDate(day: number): string {
+export function isoDate(day: number): string {
   const { year, month, date } = ymdFromDay(day);
   return `${year}-${pad(month, 2)}-${pad(date, 2)}`;
 }
