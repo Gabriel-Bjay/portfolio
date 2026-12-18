@@ -60,4 +60,6 @@ jobs:
           name: playwright-results
           path: e2e/.results
           retention-days: 7
+          # e2e/.results starts with a dot, which the upload step skips unless told otherwise.
+          include-hidden-files: true
           if-no-files-found: ignore

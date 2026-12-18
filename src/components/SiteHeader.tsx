@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MenuIcon } from "@/components/icons";
 import { buttonPrimaryClass } from "@/components/buttons";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { navLinks, site } from "@/lib/site";
 
 export function SiteHeader() {
@@ -30,6 +31,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {/* Wrapped so "hidden" does not fight the button's own display class. */}
           <span className="hidden sm:block">
             <a href={site.fiverrUrl} className={buttonPrimaryClass}>

@@ -7,7 +7,10 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
-  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  // axe's own message names the measured colours and ratio, which a bare selector hides.
+  const describe = (n: (typeof results.violations)[number]["nodes"][number]) =>
+    `${n.target.join(" ")}${n.any[0] ? ` (${n.any[0].message})` : ""}`;
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map(describe).join(", ")}`)).toEqual([]);
 }
 
 function collectConsoleErrors(page: Page): string[] {
