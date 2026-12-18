@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the same rule as the tokens below: the visitor's choice, else the system. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
 /* Design tokens. Use these via Tailwind (bg-surface, text-muted, border-line, bg-accent,
    text-chart-1 ...) instead of raw colours so light and dark mode stay consistent. */
 /* Clearcraft palette: white and light grey surfaces, slate text, one indigo brand colour.
@@ -34,8 +46,39 @@
   color-scheme: light;
 }
 
+/* Dark tokens apply when the visitor picks dark (data-theme="dark", set by ThemeToggle), or
+   when the system is dark and they haven't picked light. Both lists must stay the same. */
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #0f172a;
+  --surface-2: #162032;
+  --line: #263247;
+  --line-strong: #3b4a63;
+  --fg: #f1f5f9;
+  --muted: #a3b1c6;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-fg: #0b1120;
+  --accent-soft: #1e1b4b;
+  --accent-soft-fg: #c7d2fe;
+  --success: #4ade80;
+  --success-soft: #052e16;
+  --warning: #fbbf24;
+  --warning-soft: #422006;
+  --danger: #f87171;
+  --chart-1: #818cf8;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #f472b6;
+  --chart-5: #38bdf8;
+  --chart-6: #a3e635;
+  --chart-grid: #263247;
+  --frame-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5), 0 4px 12px -4px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0b1120;
     --surface: #0f172a;
     --surface-2: #162032;
@@ -121,7 +164,11 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    /* "none", not a tiny duration: every element defaults to transition-property "all", so a
+       tiny duration would give every colour a brief fade, and a check reading colours right
+       after a theme switch would see the old ones. Nothing here waits for transitionend. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

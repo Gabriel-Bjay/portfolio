@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Red_Hat_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ThemeScript } from "@/components/ThemeScript";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -27,7 +28,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${redHatMono.variable} h-full scroll-smooth antialiased`}>
+    // suppressHydrationWarning: ThemeScript may set data-theme on <html> before React loads.
+    <html
+      lang="en"
+      className={`${inter.variable} ${redHatMono.variable} h-full scroll-smooth antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <SiteHeader />
         {children}
