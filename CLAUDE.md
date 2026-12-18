@@ -10,6 +10,9 @@ Demo projects, each in its own folders. Feature specs and notes live in spokes:
 - [docs/features/extractor.md](docs/features/extractor.md): Document Data Extractor (invoice and receipt images → checked data)
 - [docs/features/mtaa.md](docs/features/mtaa.md): Mtaa (live 3D neighbourhood of your AI agents)
 
+System documents (scope, design, roadmap for joining the demos around Twiga Brew Café):
+[docs/system/README.md](docs/system/README.md). Read them before restructuring anything.
+
 Read the hub every time; open a spoke only when working on that feature.
 
 ## Commands
