@@ -49,9 +49,9 @@ export const services: readonly Service[] = [
     points: [
       "Pulls out supplier, dates, totals and line items",
       "Flags anything it is unsure of for a quick check",
-      "Exports to Excel or CSV",
+      "Exports to CSV for Excel or Google Sheets, or JSON for your system",
     ],
-    demoHref: null,
+    demoHref: "/extractor",
   },
   {
     name: "Sales Dashboard",
