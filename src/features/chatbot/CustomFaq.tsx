@@ -6,14 +6,16 @@ import { LIMITS } from "./config";
 import { SAMPLE_FAQ } from "./suggestions";
 
 type Props = {
-  /** The FAQ currently in use, or null for the built-in café. */
+  /** The FAQ currently in use, or null for the built-in demo business. */
   active: string | null;
+  /** Name of the demo business a reset goes back to. */
+  businessName: string;
   sectionCount: number;
   onApply: (faq: string) => void;
   onReset: () => void;
 };
 
-export function CustomFaq({ active, sectionCount, onApply, onReset }: Props) {
+export function CustomFaq({ active, businessName, sectionCount, onApply, onReset }: Props) {
   const [draft, setDraft] = useState("");
   const textId = useId();
   const hintId = useId();
@@ -28,7 +30,7 @@ export function CustomFaq({ active, sectionCount, onApply, onReset }: Props) {
           Try it with your own FAQ
         </h2>
         <p className="text-sm text-muted">
-          Paste your business info. Jibu will answer from it instead of the café, until you reset. Nothing is saved; it
+          Paste your business info. The assistant will answer from it instead of the demo business, until you reset. Nothing is saved; it
           lasts only while this page is open.
         </p>
       </div>
@@ -80,13 +82,13 @@ export function CustomFaq({ active, sectionCount, onApply, onReset }: Props) {
           }}
           className="rounded-xl border border-line px-4 py-2 text-sm font-medium hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Reset to Twiga Brew
+          Reset to {businessName}
         </button>
       </div>
 
       <p role="status" className="text-sm text-muted">
         {active === null
-          ? "Currently answering from Twiga Brew Café (fictional demo business)."
+          ? `Currently answering from ${businessName} (fictional demo business).`
           : `Now answering from your FAQ (${sectionCount} ${sectionCount === 1 ? "section" : "sections"}). The chat was reset.`}
       </p>
     </section>

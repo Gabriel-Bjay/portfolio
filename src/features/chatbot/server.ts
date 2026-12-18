@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { MODEL, RATE_LIMIT } from "./config";
-import { getDefaultKnowledge } from "./default-knowledge";
+import { getDefaultKnowledge, getKnowledge } from "./default-knowledge";
 import { createGeminiStreamer, type ModelStreamer } from "./gemini";
 import type { ChatDeps } from "./handler";
 import { createRateLimiter } from "./rate-limit";
@@ -28,6 +28,7 @@ export function getChatDeps(): ChatDeps {
     limiter,
     streamer: getStreamer(),
     defaultKnowledge: getDefaultKnowledge(),
+    knowledgeFor: getKnowledge,
     onUpstreamError: ({ name, status }) => {
       // Class and status only. Message text and prompts are never logged.
       console.error(`[chat] model call failed: ${name}${status ? ` (${status})` : ""}; using offline fallback`);

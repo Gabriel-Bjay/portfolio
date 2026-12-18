@@ -16,7 +16,7 @@ export function WidgetLoader() {
     document.body.appendChild(script);
     return () => {
       script.remove();
-      document.querySelector("[data-jibu-widget]")?.remove();
+      document.querySelector("[data-chat-widget]")?.remove();
     };
   }, []);
   return null;

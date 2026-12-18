@@ -115,6 +115,13 @@ describe("buildSystemInstruction", () => {
     expect(text).toContain("Twiga Brew");
   });
 
+  it("names the chosen demo business and only lists languages it serves", () => {
+    const text = buildSystemInstruction({ custom: false, business: "maple-lane" });
+    expect(text).toContain("Maple Lane Property Management");
+    expect(text).not.toContain("Twiga");
+    expect(text).not.toContain("Swahili");
+  });
+
   it("does not name the demo café for a custom knowledge base", () => {
     expect(buildSystemInstruction({ custom: true })).not.toContain("Twiga");
   });

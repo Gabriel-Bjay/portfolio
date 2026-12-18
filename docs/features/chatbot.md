@@ -1,6 +1,6 @@
-# Jibu: AI support assistant for small businesses
+# AI Support Assistant: answers customers from a small business's own documents
 
-*Jibu* is Swahili for "answer". A support chatbot that answers customers using only the
+A support chatbot (first built under the working name Jibu, Swahili for "answer") that answers customers using only the
 business's own knowledge (menu, prices, hours, delivery, policies), in English or Swahili,
 and drops onto any website with one `<script>` tag.
 
@@ -49,7 +49,7 @@ loyalty card, refunds & complaints, contact (no real phone numbers or emails)).
   Sections are numbered `[S1]…` inside clearly delimited tags.
 - Model: Google Gemini via `@google/genai`, key from `GEMINI_API_KEY` (server only), model from
   `GEMINI_MODEL`, default `gemini-flash-latest`. Stream the answer back as plain text chunks.
-  Metadata (mode, sources) goes in response headers (`X-Jibu-Mode`, `X-Jibu-Sources` as
+  Metadata (mode, sources) goes in response headers (`X-Chat-Mode`, `X-Chat-Sources` as
   URI-encoded JSON).
 - System prompt: you are the café's assistant; answer **only** from the provided sections and cite
   them as `[S1]`; if the answer isn't there, say you don't know and suggest contacting staff;
@@ -96,8 +96,8 @@ user text can't close the delimiter tag).
 -> chunk the knowledge (custom text from the request, else the café file) -> if there is a key, send the model all sections
 (<= 12,000 chars and <= 40 sections) or the top 6 by BM25, numbered `S1..` inside `<knowledge>`; the question sits in
 `<user_question>` -> wait for the first text chunk (15 s) -> stream plain text. Any failure before the first chunk, no key,
-or an empty answer returns the offline fallback (best BM25 section) with `X-Jibu-Mode: fallback`.
-- `X-Jibu-Sources` lists the sections *sent to the model* (`[{id:"S1",title}]`), because headers go out before the answer
+or an empty answer returns the offline fallback (best BM25 section) with `X-Chat-Mode: fallback`.
+- `X-Chat-Sources` lists the sections *sent to the model* (`[{id:"S1",title}]`), because headers go out before the answer
   exists. The client resolves `[S2]` in the streamed text against that list and shows chips only for sections that were
   cited. Offline answers show their one section. Out-of-range citations are dropped everywhere.
 - `GET /api/chat` returns `{mode}` so the badge is right before the first question (reveals only whether a key exists).
@@ -114,11 +114,11 @@ or an empty answer returns the offline fallback (best BM25 section) with `X-Jibu
   `X-Forwarded-For` entry, so it is spoofable without a trusted proxy. The e2e tests rely on that: each test sends its own
   `x-forwarded-for` so the 10/minute budget is not shared between parallel tests and projects.
 - The embed route must not show the site header, but the root layout is shared and untouched. `embed/layout.tsx` hides it
-  with `body:has([data-jibu-embed]) > header`. A route group with its own root layout would be cleaner if the shared
+  with `body:has([data-chat-embed]) > header`. A route group with its own root layout would be cleaner if the shared
   layout is ever restructured.
 - The embed page reads `searchParams` (`title`, `color` without `#`) inside a Suspense boundary so the rest stays in the
   static shell. The colour is validated as hex and the title is rendered as text.
-- Widget: Escape inside the iframe never reaches the host page, so the embed posts `{type:"jibu:close"}` to its parent
+- Widget: Escape inside the iframe never reaches the host page, so the embed posts `{type:"chat-widget:close"}` to its parent
   and the widget checks `event.source` and origin. Opening focuses the iframe, whose question box takes focus.
   Closing returns focus to the launcher. The iframe is created on first open and kept, so the conversation survives.
 - Auto-scroll uses a layout effect; with a passive effect the scroll event of the previous adjustment could see the new,

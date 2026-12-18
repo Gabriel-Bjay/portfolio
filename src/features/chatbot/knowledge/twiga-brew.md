@@ -1,6 +1,6 @@
 ## About Twiga Brew Café
 <!-- keywords: kuhusu sisi, mkahawa, kahawa, hadithi, ni nini -->
-Twiga Brew Café is a *fictional demo business* created to show the Jibu chatbot. Imagine a friendly specialty coffee café in Westlands, Nairobi, serving Kenyan-grown coffee, all-day breakfast, light lunches and fresh juices. We roast beans from Nyeri and Kiambu farms and bake on site every morning. Everyone is welcome: remote workers, families and groups of friends.
+Twiga Brew Café is a *fictional demo business* created to show the AI Support Assistant. Imagine a friendly specialty coffee café in Westlands, Nairobi, serving Kenyan-grown coffee, all-day breakfast, light lunches and fresh juices. We roast beans from Nyeri and Kiambu farms and bake on site every morning. Everyone is welcome: remote workers, families and groups of friends.
 
 ## Opening hours and public holidays
 <!-- keywords: saa za kazi, saa za kufungua, mnafungua saa ngapi, mnafunga saa ngapi, kufunga, kufungua, Jumapili, Jumamosi, likizo, sikukuu -->

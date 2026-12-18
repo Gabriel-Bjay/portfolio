@@ -52,18 +52,25 @@ const textReply = (body: string, mode: "ai" | "fallback" = "ai") => ({
   status: 200,
   headers: {
     "content-type": "text/plain; charset=utf-8",
-    "x-jibu-mode": mode,
-    "x-jibu-sources": encodeURIComponent(JSON.stringify(SOURCES)),
+    "x-chat-mode": mode,
+    "x-chat-sources": encodeURIComponent(JSON.stringify(SOURCES)),
   },
   body,
 });
+
+/** The page opens on Maple Lane; most tests use the Twiga Brew Café knowledge, so switch first. */
+async function openTwigaDemo(page: Page) {
+  await page.goto("/chatbot");
+  await page.getByText("Twiga Brew Café, Nairobi").click();
+  await expect(page.getByRole("heading", { name: "Chat with Twiga Brew Café" })).toBeVisible();
+}
 
 test.describe("chatbot page", () => {
   test("loads cleanly in light and dark mode", async ({ page }) => {
     const errors = collectConsoleErrors(page);
     await page.goto("/chatbot");
-    await expect(page.getByRole("heading", { level: 1, name: "Jibu" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Chat with Jibu" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "AI Support Assistant" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Chat with Maple Lane Help" })).toBeVisible();
     await expect(page.getByText("fictional demo business").first()).toBeVisible();
     await expectNoAxeViolations(page);
     await page.emulateMedia({ colorScheme: "dark" });
@@ -72,7 +79,7 @@ test.describe("chatbot page", () => {
   });
 
   test("shows the knowledge base as collapsible sections", async ({ page }) => {
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     const section = page.locator("details", { hasText: "Opening hours and public holidays" });
     await expect(section).toBeVisible();
     await expect(section).not.toHaveAttribute("open", "");
@@ -81,12 +88,12 @@ test.describe("chatbot page", () => {
   });
 
   test("offers a Swahili starter question", async ({ page }) => {
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await expect(page.getByRole("button", { name: "Mnafunga saa ngapi?" })).toBeVisible();
   });
 
   test("shows the install snippet with a copy button", async ({ page }) => {
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await expect(page.getByText("/chat-widget.js", { exact: false }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy snippet" })).toBeVisible();
   });
@@ -97,7 +104,7 @@ test.describe("offline mode", () => {
 
   test("answers 'What time do you open on Sunday?' with the hours section and a source chip", async ({ page }) => {
     const errors = collectConsoleErrors(page);
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await expect(page.getByRole("status").filter({ hasText: "Offline mode: showing best-matching FAQ section" })).toBeVisible();
 
     await page.getByRole("button", { name: "What time do you open on Sunday?" }).click();
@@ -111,13 +118,13 @@ test.describe("offline mode", () => {
   });
 
   test("answers a Swahili question from the English knowledge base", async ({ page }) => {
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await page.getByRole("button", { name: "Mnafunga saa ngapi?" }).click();
     await expect(page.getByRole("log").getByText("closes at 21:00")).toBeVisible();
   });
 
   test("Enter sends, Shift+Enter adds a line, and the counter stops at 1,000", async ({ page }) => {
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     const box = page.getByLabel("Your message");
     await box.fill("do you deliver to Kilimani");
     await box.press("Shift+Enter");
@@ -135,7 +142,7 @@ test.describe("offline mode", () => {
   });
 
   test("a custom FAQ replaces the knowledge and reset restores the café", async ({ page }) => {
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     const box = page.getByLabel("Your message");
     const log = page.getByRole("log");
 
@@ -149,7 +156,7 @@ test.describe("offline mode", () => {
     await expect(log.getByText("Replacing a zip costs KES 500")).toBeVisible();
     await expect(log.getByRole("list", { name: "Sources" }).getByText("Prices")).toBeVisible();
 
-    await page.getByRole("button", { name: "Reset to Twiga Brew" }).click();
+    await page.getByRole("button", { name: "Reset to Twiga Brew Café" }).click();
     await expect(page.getByText("Currently answering from Twiga Brew Café")).toBeVisible();
     await expect(log.getByText("Replacing a zip")).toHaveCount(0); // the conversation restarted
 
@@ -159,7 +166,7 @@ test.describe("offline mode", () => {
   });
 
   test("New chat clears the conversation", async ({ page }) => {
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await page.getByRole("button", { name: "Mnafunga saa ngapi?" }).click();
     await expect(page.getByRole("log").getByText("closes at 21:00")).toBeVisible();
     await page.getByRole("button", { name: "New chat" }).click();
@@ -174,13 +181,13 @@ test.describe("states", () => {
       await new Promise((r) => setTimeout(r, 700));
       await route.fulfill(textReply("We open at **8:00** [S1]."));
     });
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await page.getByLabel("Your message").fill("hours?");
     await page.getByLabel("Your message").press("Enter");
-    await expect(page.getByText("Jibu is typing")).toBeVisible();
+    await expect(page.getByText("Assistant is typing")).toBeVisible();
     await expect(page.getByRole("button", { name: /Stop/ })).toBeVisible();
     await expect(page.getByRole("log").getByText("We open at")).toBeVisible();
-    await expect(page.getByText("Jibu is typing")).toHaveCount(0);
+    await expect(page.getByText("Assistant is typing")).toHaveCount(0);
     await expect(page.getByRole("status").filter({ hasText: /^Mode: AI$/ })).toBeVisible();
   });
 
@@ -189,7 +196,7 @@ test.describe("states", () => {
       await new Promise((r) => setTimeout(r, 2_500));
       await route.fulfill(textReply("too late")).catch(() => undefined);
     });
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await page.getByLabel("Your message").fill("hours?");
     await page.getByLabel("Your message").press("Enter");
     await page.getByRole("button", { name: /Stop/ }).click();
@@ -202,7 +209,7 @@ test.describe("states", () => {
       if (call === 1) return route.fulfill({ status: 500, json: { error: "boom" } });
       return route.fulfill(textReply("Back online [S1]."));
     });
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     const log = page.getByRole("log");
     await page.getByLabel("Your message").fill("hours?");
     await page.getByLabel("Your message").press("Enter");
@@ -218,7 +225,7 @@ test.describe("states", () => {
     await mockChat(page, (route) =>
       route.fulfill({ status: 429, headers: { "retry-after": "42" }, json: { error: "slow down" } }),
     );
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await page.getByLabel("Your message").fill("hours?");
     await page.getByLabel("Your message").press("Enter");
     await expect(page.getByRole("log").getByText("try again in 42 seconds")).toBeVisible();
@@ -226,7 +233,7 @@ test.describe("states", () => {
 
   test("AI answers show only the sources they cite, as inline chips and source chips", async ({ page }) => {
     await mockChat(page, (route) => route.fulfill(textReply("Open from 7:00 [S1]. Out of range [S9].")));
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await page.getByLabel("Your message").fill("hours?");
     await page.getByLabel("Your message").press("Enter");
     const log = page.getByRole("log");
@@ -255,7 +262,7 @@ test.describe("safe rendering", () => {
       "- two [S1]",
     ].join("\n");
     await mockChat(page, (route) => route.fulfill(textReply(hostile)));
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await page.getByLabel("Your message").fill("test");
     await page.getByLabel("Your message").press("Enter");
 
@@ -275,7 +282,7 @@ test.describe("safe rendering", () => {
 test.describe("embeddable widget", () => {
   test("opens and closes with the mouse, and Escape closes it and returns focus", async ({ page }) => {
     const errors = collectConsoleErrors(page);
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     const launcher = page.getByRole("button", { name: "Chat with Twiga Brew" });
     await expect(launcher).toHaveAttribute("aria-expanded", "false");
 
@@ -298,7 +305,7 @@ test.describe("embeddable widget", () => {
   });
 
   test("works from the keyboard", async ({ page }) => {
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     const launcher = page.getByRole("button", { name: "Chat with Twiga Brew" });
     await launcher.focus();
     await page.keyboard.press("Enter");
@@ -313,7 +320,7 @@ test.describe("embeddable widget", () => {
 
   test("keeps the conversation when closed and reopened", async ({ page }) => {
     test.skip(hasKey, "needs the offline fallback; GEMINI_API_KEY is set");
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     const launcher = page.getByRole("button", { name: "Chat with Twiga Brew" });
     await launcher.click();
     const chat = page.frameLocator('iframe[title="Twiga Brew chat"]');
@@ -325,7 +332,7 @@ test.describe("embeddable widget", () => {
   });
 
   test("adds one launcher and no globals even when included twice", async ({ page }) => {
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await expect(page.getByRole("button", { name: "Chat with Twiga Brew" })).toBeVisible();
     await page.evaluate(() => {
       const again = document.createElement("script");
@@ -334,15 +341,15 @@ test.describe("embeddable widget", () => {
       document.body.appendChild(again);
     });
     await expect(page.locator("script[src='/chat-widget.js']")).toHaveCount(2);
-    await expect(page.locator("[data-jibu-widget]")).toHaveCount(1);
+    await expect(page.locator("[data-chat-widget]")).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Chat with Second" })).toHaveCount(0);
-    const leaked = await page.evaluate(() => Object.keys(window).filter((k) => /jibu|widget/i.test(k)));
+    const leaked = await page.evaluate(() => Object.keys(window).filter((k) => /widget/i.test(k)));
     expect(leaked).toEqual([]);
   });
 
   test("stays within the screen at 390px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await page.getByRole("button", { name: "Chat with Twiga Brew" }).click();
     const frame = page.locator('iframe[title="Twiga Brew chat"]');
     await expect(frame).toBeVisible();
@@ -376,7 +383,7 @@ test.describe("embeddable widget", () => {
 test.describe("layout", () => {
   test("has no horizontal scroll at 390px, with a conversation open, in both colour schemes", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/chatbot");
+    await openTwigaDemo(page);
     await page.getByLabel("Your message").fill("do you deliver to Kilimani");
     await page.getByLabel("Your message").press("Enter");
     await expect(page.getByRole("button", { name: "Send" })).toBeVisible();
@@ -433,8 +440,8 @@ test.describe("POST /api/chat", () => {
       data: { messages: [{ role: "user", content: "What time do you open on Sunday?" }] },
     });
     expect(res.status()).toBe(200);
-    expect(res.headers()["x-jibu-mode"]).toBe("fallback");
-    expect(JSON.parse(decodeURIComponent(res.headers()["x-jibu-sources"]))).toEqual([
+    expect(res.headers()["x-chat-mode"]).toBe("fallback");
+    expect(JSON.parse(decodeURIComponent(res.headers()["x-chat-sources"]))).toEqual([
       { id: "S1", title: "Opening hours and public holidays" },
     ]);
     expect(await res.text()).toContain("Sunday: opens at 8:00, closes at 20:00");

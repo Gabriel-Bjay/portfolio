@@ -2,55 +2,75 @@
 
 /* Design tokens. Use these via Tailwind (bg-surface, text-muted, border-line, bg-accent,
    text-chart-1 ...) instead of raw colours so light and dark mode stay consistent. */
+/* Clearcraft palette: white and light grey surfaces, slate text, one indigo brand colour.
+   Green is for success only and red for errors only. */
 :root {
-  --bg: #fafaf9;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f2f1ef;
-  --line: #e4e2df;
-  --fg: #1c1917;
-  --muted: #57534e;
-  --accent: #0f766e;
-  --accent-hover: #115e59;
+  --surface-2: #f7f8fa;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --fg: #0f172a;
+  --muted: #475569;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
   --accent-fg: #ffffff;
-  --accent-soft: #ccfbf1;
+  --accent-soft: #eef2ff;
+  --accent-soft-fg: #3730a3;
   --success: #15803d;
+  --success-soft: #f0fdf4;
   --warning: #b45309;
-  --danger: #b91c1c;
-  /* Categorical chart series, in this order. */
-  --chart-1: #0f766e;
-  --chart-2: #d97706;
-  --chart-3: #4f46e5;
-  --chart-4: #be185d;
-  --chart-5: #0369a1;
+  --warning-soft: #fef3c7;
+  --danger: #dc2626;
+  /* Categorical chart series, in this order. Indigo leads so charts match the brand. */
+  --chart-1: #4f46e5;
+  --chart-2: #0d9488;
+  --chart-3: #d97706;
+  --chart-4: #db2777;
+  --chart-5: #0284c7;
   --chart-6: #65a30d;
-  --chart-grid: #e7e5e4;
+  --chart-grid: #e2e8f0;
+  --frame-shadow: 0 10px 30px -10px rgb(15 23 42 / 0.08), 0 4px 12px -4px rgb(15 23 42 / 0.04);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0c0a09;
-    --surface: #1a1716;
-    --surface-2: #26221f;
-    --line: #3a3532;
-    --fg: #f5f5f4;
-    --muted: #a8a29e;
-    --accent: #2dd4bf;
-    --accent-hover: #5eead4;
-    --accent-fg: #042f2e;
-    --accent-soft: #134e4a;
+    --bg: #0b1120;
+    --surface: #0f172a;
+    --surface-2: #162032;
+    --line: #263247;
+    --line-strong: #3b4a63;
+    --fg: #f1f5f9;
+    --muted: #a3b1c6;
+    --accent: #818cf8;
+    --accent-hover: #a5b4fc;
+    --accent-fg: #0b1120;
+    --accent-soft: #1e1b4b;
+    --accent-soft-fg: #c7d2fe;
     --success: #4ade80;
+    --success-soft: #052e16;
     --warning: #fbbf24;
+    --warning-soft: #422006;
     --danger: #f87171;
-    --chart-1: #2dd4bf;
-    --chart-2: #fbbf24;
-    --chart-3: #a5b4fc;
-    --chart-4: #f9a8d4;
-    --chart-5: #7dd3fc;
+    --chart-1: #818cf8;
+    --chart-2: #2dd4bf;
+    --chart-3: #fbbf24;
+    --chart-4: #f472b6;
+    --chart-5: #38bdf8;
     --chart-6: #a3e635;
-    --chart-grid: #2f2a27;
+    --chart-grid: #263247;
+    --frame-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5), 0 4px 12px -4px rgb(0 0 0 / 0.3);
     color-scheme: dark;
   }
+}
+
+/* One friendly corner size everywhere (Clearcraft uses 10px), so older rounded-xl / rounded-2xl
+   classes pick up the new shape without touching every component. */
+@theme {
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
 }
 
 @theme inline {
@@ -58,12 +78,16 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -74,8 +98,9 @@
   --color-chart-5: var(--chart-5);
   --color-chart-6: var(--chart-6);
   --color-chart-grid: var(--chart-grid);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-red-hat-mono);
+  --shadow-frame: var(--frame-shadow);
 }
 
 body {
@@ -83,9 +108,12 @@ body {
   color: var(--fg);
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+/* In the base layer so a utility such as outline-none on a focused heading can still override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -15,6 +15,9 @@ export default defineConfig({
     baseURL: externalUrl ?? `http://localhost:${PORT}`,
     launchOptions: { executablePath },
     screenshot: "only-on-failure",
+    // Colour fades are switched off under reduced motion (globals.css). Without this, axe can
+    // catch a link mid-fade after a light/dark switch and report a false contrast failure.
+    reducedMotion: "reduce",
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

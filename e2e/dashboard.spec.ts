@@ -35,8 +35,14 @@ async function openWithFile(page: Page, file: string) {
   await expect(page.getByRole("heading", { name: "What stands out" })).toBeVisible({ timeout: 30_000 });
 }
 
+/** The figures in these tests come from the Duka Digital (KES) sample, so pick it first. */
+async function chooseDuka(page: Page) {
+  await page.getByText("Duka Digital, Nairobi (KES)").click();
+}
+
 async function openSample(page: Page) {
   await open(page);
+  await chooseDuka(page);
   await page.getByRole("button", { name: "Try with sample data" }).click();
   await expect(page.getByRole("heading", { name: "What stands out" })).toBeVisible({ timeout: 30_000 });
 }
@@ -50,14 +56,17 @@ test.describe("landing", () => {
   test("explains the product, offers a sample, a sample CSV and a privacy note", async ({ page }) => {
     const errors = trackErrors(page);
     await open(page);
-    await expect(page.getByRole("heading", { level: 1, name: "Mauzo Insights" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Sales Dashboard" })).toBeVisible();
     await expect(page.getByLabel(/drop a csv or excel file/i)).toBeAttached();
     await expect(page.getByRole("button", { name: "Try with sample data" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Download sample CSV" })).toHaveAttribute(
       "href",
-      "/dashboard/sample.csv",
+      "/dashboard/cedar-sample.csv",
     );
     await expect(page.getByText("Your file never leaves your device.")).toBeVisible();
+    await expect(page.getByText("Cedar & Co. Home Goods, a fictional store").first()).toBeVisible();
+    await chooseDuka(page);
+    await expect(page.getByRole("link", { name: "Download sample CSV" })).toHaveAttribute("href", "/dashboard/sample.csv");
     await expect(page.getByText("Duka Digital, a fictional store").first()).toBeVisible();
     await expectNoA11yViolations(page);
     expect(errors).toEqual([]);
@@ -314,6 +323,7 @@ test.describe("responsive and themes", () => {
       expect(await overflow()).toBeLessThanOrEqual(0);
       await expectNoA11yViolations(page);
 
+      await chooseDuka(page);
       await page.getByRole("button", { name: "Try with sample data" }).click();
       await expect(page.getByRole("heading", { name: "What stands out" })).toBeVisible({ timeout: 30_000 });
       expect(await overflow()).toBeLessThanOrEqual(0);
@@ -334,7 +344,7 @@ test.describe("responsive and themes", () => {
       .getByTestId("revenue-chart")
       .locator("path")
       .evaluateAll((paths) => paths.map((p) => getComputedStyle(p).stroke).find((s) => s.startsWith("rgb")));
-    // Dark-mode --chart-1 is #2dd4bf; the light-mode teal would be rgb(15, 118, 110).
-    expect(stroke).toBe("rgb(45, 212, 191)");
+    // Dark-mode --chart-1 is #818cf8; the light-mode indigo would be rgb(79, 70, 229).
+    expect(stroke).toBe("rgb(129, 140, 248)");
   });
 });

@@ -9,7 +9,7 @@ import { MappingBar } from "./MappingBar";
 import { DEFAULT_FILTERS, type Filters } from "./model";
 import { describeSkipped, normalizeOrdersAsync, type Normalized } from "./normalize";
 import { FriendlyError, parseFile } from "./parse";
-import { SAMPLE_FILE_NAME, SAMPLE_LABEL, sampleTable } from "./sample";
+import { DEFAULT_SAMPLE, SAMPLES, type SampleId } from "./samples";
 import type { Mapping, RawTable, Role } from "./types";
 import { REQUIRED_ROLES, ROLE_LABELS } from "./types";
 import { AlertIcon, buttonSecondary, DashboardSkeleton } from "./ui";
@@ -22,7 +22,8 @@ const DashboardView = dynamic(() => import("./DashboardView"), {
 
 interface Session {
   fileName: string;
-  isSample: boolean;
+  /** Label of the fictional store when this is demo data, otherwise null. */
+  sampleLabel: string | null;
   table: RawTable;
   /** What the column pickers show right now. */
   mapping: Mapping;
@@ -46,6 +47,7 @@ export function DashboardApp() {
   const [stage, setStage] = useState<Stage>({ name: "landing" });
   const [session, setSession] = useState<Session | null>(null);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [sample, setSample] = useState<SampleId>(DEFAULT_SAMPLE);
   // False during server rendering and the first client render, true once React has attached the handlers.
   // Tests wait for it so they never click a button that does nothing yet.
   const hydrated = useSyncExternalStore(
@@ -72,7 +74,7 @@ export function DashboardApp() {
   async function load(
     read: (stage: (label: string) => Promise<void>) => Promise<RawTable>,
     fileName: string,
-    isSample: boolean,
+    sampleLabel: string | null,
   ) {
     const mine = ++job.current;
     const current = () => mine === job.current;
@@ -96,7 +98,7 @@ export function DashboardApp() {
       });
       if (!normalized || !current()) return;
       setFilters(DEFAULT_FILTERS);
-      setSession({ fileName, isSample, table, mapping, computed: { mapping, normalized }, busy: false });
+      setSession({ fileName, sampleLabel, table, mapping, computed: { mapping, normalized }, busy: false });
       setStage({ name: "ready" });
     } catch (error) {
       if (!current()) return;
@@ -105,8 +107,11 @@ export function DashboardApp() {
     }
   }
 
-  const openFile = (file: File) => load((show) => parseFile(file, show), file.name, false);
-  const openSample = () => load(async () => sampleTable(), SAMPLE_FILE_NAME, true);
+  const openFile = (file: File) => load((show) => parseFile(file, show), file.name, null);
+  const openSample = () => {
+    const info = SAMPLES[sample];
+    return load(async () => info.table(), info.fileName, info.label);
+  };
 
   function startOver() {
     job.current++; // abandons any calculation still running
@@ -137,12 +142,18 @@ export function DashboardApp() {
 
   return (
     <div ref={headingArea} data-hydrated={hydrated}>
-      {stage.name === "landing" ? <Landing error={stage.error} onFile={openFile} onSample={openSample} /> : null}
+      {stage.name === "landing" ? <Landing
+          error={stage.error}
+          sample={sample}
+          onSampleChange={setSample}
+          onFile={openFile}
+          onSample={openSample}
+        /> : null}
 
       {stage.name === "loading" ? (
         <div>
-          <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
-            Mauzo Insights
+          <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight outline-none">
+            Sales Dashboard
           </h1>
           <div className="mt-6">
             <DashboardSkeleton label={`${stage.label}…`} />
@@ -188,8 +199,8 @@ function ReadyScreen({
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none">
-            Mauzo Insights
+          <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight outline-none">
+            Sales Dashboard
           </h1>
           <p className="mt-1 break-words text-sm text-muted">
             <span className="font-medium text-fg">{session.fileName}</span> ·{" "}
@@ -207,9 +218,9 @@ function ReadyScreen({
         </button>
       </div>
 
-      {session.isSample ? (
+      {session.sampleLabel ? (
         <p className="rounded-lg border border-line bg-accent-soft px-4 py-3 text-sm text-fg">
-          <strong className="font-medium">Demo data.</strong> {SAMPLE_LABEL}. The orders are generated for this demo,
+          <strong className="font-medium">Demo data.</strong> {session.sampleLabel}. The orders are generated for this demo,
           not a real business.
         </p>
       ) : null}

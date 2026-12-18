@@ -14,7 +14,7 @@ export const RETRIEVAL = {
   /** At or below this many characters every section goes to the model, so a Swahili
    *  question can still match English text. */
   sendAllMaxChars: 12_000,
-  /** Keeps the X-Jibu-Sources header small when someone pastes a pile of tiny sections. */
+  /** Keeps the X-Chat-Sources header small when someone pastes a pile of tiny sections. */
   sendAllMaxSections: 40,
   topK: 6,
   /** Sections longer than this are split on paragraph boundaries. */
@@ -32,8 +32,8 @@ export const MODEL = {
 } as const;
 
 export const HEADERS = {
-  mode: "X-Jibu-Mode",
-  sources: "X-Jibu-Sources",
+  mode: "X-Chat-Mode",
+  sources: "X-Chat-Sources",
 } as const;
 
 export const BUSINESS_NAME = "Twiga Brew Café";

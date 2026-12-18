@@ -15,7 +15,7 @@ export function WidgetSnippet() {
     () => window.location.origin,
     () => "https://your-site.com",
   );
-  const snippet = `<script src="${origin}/chat-widget.js" data-title="Twiga Brew" data-color="#0f766e" async></script>`;
+  const snippet = `<script src="${origin}/chat-widget.js" data-title="Twiga Brew" data-color="#4f46e5" async></script>`;
   const [copy, setCopy] = useState<CopyState>("idle");
   const codeRef = useRef<HTMLElement>(null);
 
@@ -39,8 +39,8 @@ export function WidgetSnippet() {
           Add it to your website
         </h2>
         <p className="text-sm text-muted">
-          Paste one script tag before the closing body tag. A chat button appears bottom-right, just like the one on
-          this page.
+          Paste one line before the closing body tag. A chat button appears bottom-right, just like the one on this
+          page (set up for the Twiga Brew Café demo).
         </p>
       </div>
       <pre className="rounded-xl border border-line bg-surface-2 p-3 text-xs leading-relaxed text-fg">

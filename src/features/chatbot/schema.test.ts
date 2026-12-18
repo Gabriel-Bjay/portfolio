@@ -69,6 +69,13 @@ describe("parseChatRequest", () => {
     }
   });
 
+  it("accepts a known demo business and rejects an unknown one", () => {
+    const messages = [{ role: "user", content: "hi" }];
+    const ok = parseChatRequest({ messages, business: "maple-lane" });
+    expect(ok.ok && ok.data.business).toBe("maple-lane");
+    expect(parseChatRequest({ messages, business: "acme" }).ok).toBe(false);
+  });
+
   it("strips unknown keys", () => {
     const r = parseChatRequest({ ...ok, admin: true });
     expect(r.ok && "admin" in r.data).toBe(false);

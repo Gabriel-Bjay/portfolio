@@ -7,7 +7,7 @@ export function EmbedBridge() {
   useEffect(() => {
     if (window.parent === window) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") window.parent.postMessage({ type: "jibu:close" }, "*");
+      if (e.key === "Escape") window.parent.postMessage({ type: "chat-widget:close" }, "*");
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);

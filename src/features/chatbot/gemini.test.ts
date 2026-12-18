@@ -27,12 +27,12 @@ async function collect(iter: AsyncGenerator<string>) {
 
 describe("createGeminiStreamer", () => {
   it("yields each text chunk of the stream in order", async () => {
-    const { client } = fakeClient(["Hello ", "from ", "Jibu [S1]."]);
+    const { client } = fakeClient(["Hello ", "from ", "the assistant [S1]."]);
     const stream = createGeminiStreamer(client, "gemini-test")({
       system: "rules",
       contents: [{ role: "user", parts: [{ text: "hi" }] }],
     });
-    expect(await collect(stream)).toEqual(["Hello ", "from ", "Jibu [S1]."]);
+    expect(await collect(stream)).toEqual(["Hello ", "from ", "the assistant [S1]."]);
   });
 
   it("skips chunks without text", async () => {

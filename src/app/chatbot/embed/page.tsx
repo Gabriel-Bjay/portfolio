@@ -4,10 +4,11 @@ import { Suspense } from "react";
 import { ChatPanel } from "@/features/chatbot/ChatPanel";
 import { EmbedBridge } from "@/features/chatbot/EmbedBridge";
 import { cleanLabel, normalizeHexColor, readableForeground } from "@/features/chatbot/embed-params";
+import { API_DEFAULT_BUSINESS, BUSINESSES } from "@/features/chatbot/businesses";
 import { SUGGESTIONS } from "@/features/chatbot/suggestions";
 
 export const metadata: Metadata = {
-  title: "Jibu chat",
+  title: "Support chat",
   robots: { index: false },
 };
 
@@ -36,10 +37,10 @@ async function EmbeddedChat({ searchParams }: { searchParams: PageProps<"/chatbo
       <ChatPanel
         variant="embed"
         title={title}
-        subtitle="Fictional demo business · powered by Jibu"
+        subtitle="Fictional demo business"
         knowledge={null}
         suggestions={SUGGESTIONS.slice(0, 3)}
-        emptyText="Karibu! Ask me about our menu, hours, delivery or payments, in English or Swahili."
+        emptyText={BUSINESSES[API_DEFAULT_BUSINESS].greeting}
       />
     </div>
   );
@@ -47,7 +48,7 @@ async function EmbeddedChat({ searchParams }: { searchParams: PageProps<"/chatbo
 
 export default function EmbedPage({ searchParams }: PageProps<"/chatbot/embed">) {
   return (
-    <main id="main" data-jibu-embed className="flex-1">
+    <main id="main" data-chat-embed className="flex-1">
       <Suspense
         fallback={
           <p role="status" className="p-4 text-sm text-muted">

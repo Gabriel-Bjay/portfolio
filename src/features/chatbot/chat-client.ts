@@ -7,7 +7,7 @@ export function parseMode(value: string | null): ChatMode | null {
   return value === "ai" || value === "fallback" ? value : null;
 }
 
-/** Decodes the X-Jibu-Sources header. Anything malformed yields no sources, never an error. */
+/** Decodes the X-Chat-Sources header. Anything malformed yields no sources, never an error. */
 export function parseSourcesHeader(value: string | null): Source[] {
   if (!value) return [];
   try {

@@ -1,9 +1,9 @@
-/* Jibu chat widget: one script tag, no dependencies, no globals.
+/* Chat widget: one script tag, no dependencies, no globals.
    <script src="https://HOST/chat-widget.js" data-title="Twiga Brew" data-color="#0f766e" async></script> */
 (function () {
   var d = document;
   var me = d.currentScript || d.querySelector('script[src*="chat-widget.js"]');
-  if (!me || d.querySelector("[data-jibu-widget]")) return;
+  if (!me || d.querySelector("[data-chat-widget]")) return;
 
   var title = (me.getAttribute("data-title") || "Chat").slice(0, 40);
   var color = me.getAttribute("data-color") || "";
@@ -19,7 +19,7 @@
   var fg = lum > 0.179 ? "#111" : "#fff";
 
   var host = d.createElement("div");
-  host.setAttribute("data-jibu-widget", "");
+  host.setAttribute("data-chat-widget", "");
   var root = host.attachShadow({ mode: "open" }); // keeps the page's CSS out of the widget
   var css = d.createElement("style");
   css.textContent =
@@ -72,7 +72,7 @@
   d.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) toggle(false); });
   // Escape inside the iframe never reaches this page, so the iframe asks us to close.
   addEventListener("message", function (e) {
-    if (frame && e.source === frame.contentWindow && e.origin === origin && e.data && e.data.type === "jibu:close") toggle(false);
+    if (frame && e.source === frame.contentWindow && e.origin === origin && e.data && e.data.type === "chat-widget:close") toggle(false);
   });
 
   root.append(css, panel, btn);
